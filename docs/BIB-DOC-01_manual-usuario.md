@@ -1,0 +1,57 @@
+# BIB-DOC-01 · Manual de usuario
+
+| Campo | Valor |
+|---|---|
+| Identificador | BIB-DOC-01 |
+| Tipo de CI | Documentación |
+| Versión del documento | 1.0 |
+
+## 1. Acceso
+
+Abra el archivo `index.html` en un navegador moderno (Chrome, Firefox o Edge).
+No se requiere instalación ni conexión a internet.
+
+## 2. Menú principal
+
+En la parte superior de todas las pantallas está el menú:
+
+- **Inicio**: resumen con totales y acciones rápidas.
+- **Catálogo**: lista de libros y buscador.
+- **Nuevo préstamo**: formulario para prestar un libro.
+- **Préstamos**: préstamos activos y devoluciones.
+- **? Ayuda**: esta guía resumida y preguntas frecuentes.
+
+La opción en la que se encuentra aparece resaltada en blanco.
+
+## 3. Buscar un libro
+
+1. Entre a **Catálogo**.
+2. Escriba parte del título o del autor en **Buscar**. La lista se filtra mientras escribe.
+3. La columna **Estado** indica si el libro está *Disponible* (verde) o *Prestado* (amarillo).
+
+## 4. Registrar un préstamo
+
+1. Desde el Catálogo presione **Prestar** junto al libro (queda preseleccionado), o entre a **Nuevo préstamo**.
+2. Capture el **nombre** y la **matrícula** (8 dígitos) del alumno.
+3. Verifique el **libro** y la **fecha de devolución** (por defecto, 7 días; máximo 15).
+4. Presione **Guardar préstamo**.
+   - Si todo es correcto aparece un mensaje **verde** y se abre la lista de préstamos.
+   - Si falta un dato o es incorrecto aparece un mensaje **rojo**.
+
+## 5. Registrar una devolución
+
+1. Entre a **Préstamos**.
+2. Localice al alumno; los préstamos vencidos aparecen primero y en rojo.
+3. Presione **Devolver**. Aparece un mensaje verde y el libro vuelve a estar disponible.
+
+## 6. Mensajes del sistema
+
+| Color | Significado | Ejemplo |
+|---|---|---|
+| Verde | Acción realizada | "Préstamo registrado: «El principito» para Ana…" |
+| Amarillo | Advertencia | "Hay 1 préstamo(s) vencido(s)." |
+| Rojo | Error | "No se pudo guardar. Revise los datos del formulario." |
+
+## 7. Restablecer datos
+
+En **Ayuda** → **Restablecer datos de ejemplo**. El sistema pide confirmación antes de borrar.
