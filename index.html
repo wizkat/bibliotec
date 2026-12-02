@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiblioTec · Préstamos de Biblioteca</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="marca-logo" aria-hidden="true">📚</span>
+      <div>
+        <strong>BiblioTec</strong>
+        <small>Préstamos de Biblioteca Escolar</small>
+      </div>
+    </div>
+    <nav class="menu" aria-label="Menú principal">
+      <a href="#inicio" data-ruta="inicio">Inicio</a>
+      <a href="#catalogo" data-ruta="catalogo">Catálogo</a>
+      <a href="#nuevo" data-ruta="nuevo">Nuevo préstamo</a>
+      <a href="#prestamos" data-ruta="prestamos">Préstamos</a>
+      <a href="#ayuda" data-ruta="ayuda" class="menu-ayuda">? Ayuda</a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <!-- ============ VISTA: INICIO ============ -->
+    <section class="vista" data-vista="inicio">
+      <h1>Panel de inicio</h1>
+      <p class="subtitulo">Resumen del estado de la biblioteca al día de hoy.</p>
+
+      <div id="aviso-vencidos"></div>
+
+      <div class="tarjetas">
+        <div class="tarjeta"><span class="tarjeta-num" id="st-libros">0</span><span>Libros en catálogo</span></div>
+        <div class="tarjeta ok"><span class="tarjeta-num" id="st-disponibles">0</span><span>Disponibles</span></div>
+        <div class="tarjeta info"><span class="tarjeta-num" id="st-activos">0</span><span>Préstamos activos</span></div>
+        <div class="tarjeta alerta"><span class="tarjeta-num" id="st-vencidos">0</span><span>Préstamos vencidos</span></div>
+      </div>
+
+      <h2>Acciones rápidas</h2>
+      <div class="acciones">
+        <a class="btn btn-primario" href="#nuevo">+ Registrar préstamo</a>
+        <a class="btn" href="#prestamos">Registrar devolución</a>
+        <a class="btn" href="#catalogo">Buscar un libro</a>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: CATÁLOGO ============ -->
+    <section class="vista" data-vista="catalogo">
+      <h1>Catálogo de libros</h1>
+      <p class="subtitulo">Busque un libro por título o autor. Use <em>Prestar</em> para iniciar un préstamo.</p>
+
+      <div class="filtros">
+        <label class="campo campo-busqueda">
+          <span>Buscar</span>
+          <input type="search" id="buscar" placeholder="Ej. García Márquez o Principito" autocomplete="off">
+        </label>
+      </div>
+
+      <table class="tabla">
+        <thead>
+          <tr><th>Código</th><th>Título</th><th>Autor</th><th>Categoría</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="tabla-libros"></tbody>
+      </table>
+    </section>
+
+    <!-- ============ VISTA: NUEVO PRÉSTAMO ============ -->
+    <section class="vista" data-vista="nuevo">
+      <h1>Registrar préstamo</h1>
+      <p class="subtitulo">Complete los datos del alumno y elija el libro. Los campos con * son obligatorios.</p>
+
+      <form id="form-prestamo" class="formulario" novalidate>
+        <label class="campo">
+          <span>Nombre del alumno *</span>
+          <input type="text" id="f-nombre" name="nombre" placeholder="Nombre y apellidos">
+        </label>
+        <label class="campo">
+          <span>Matrícula *</span>
+          <input type="text" id="f-matricula" name="matricula" inputmode="numeric" maxlength="8" placeholder="8 dígitos">
+          <small class="pista">Aparece en la credencial escolar. Ejemplo: 20231045</small>
+        </label>
+        <label class="campo">
+          <span>Libro *</span>
+          <select id="f-libro" name="libro"></select>
+          <small class="pista">Solo se muestran libros disponibles.</small>
+        </label>
+        <label class="campo">
+          <span>Fecha de devolución *</span>
+          <input type="date" id="f-fecha" name="fecha">
+          <small class="pista">Máximo 15 días a partir de hoy.</small>
+        </label>
+        <div class="form-acciones">
+          <button type="submit" class="btn btn-primario">Guardar préstamo</button>
+          <button type="reset" class="btn">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ VISTA: PRÉSTAMOS ============ -->
+    <section class="vista" data-vista="prestamos">
+      <h1>Préstamos activos</h1>
+      <p class="subtitulo">Los préstamos vencidos se muestran en rojo. Use <em>Devolver</em> cuando el alumno entregue el libro.</p>
+
+      <table class="tabla">
+        <thead>
+          <tr><th>Alumno</th><th>Matrícula</th><th>Libro</th><th>Prestado</th><th>Devolver antes de</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody id="tabla-prestamos"></tbody>
+      </table>
+    </section>
+
+    <!-- ============ VISTA: AYUDA ============ -->
+    <section class="vista" data-vista="ayuda">
+      <h1>Ayuda</h1>
+      <p class="subtitulo">Guía rápida para usar BiblioTec.</p>
+
+      <div class="ayuda-grid">
+        <article class="ayuda-bloque">
+          <h2>¿Cómo registro un préstamo?</h2>
+          <ol>
+            <li>Vaya a <strong>Catálogo</strong> y busque el libro, o entre directo a <strong>Nuevo préstamo</strong>.</li>
+            <li>Escriba el nombre y la matrícula (8 dígitos) del alumno.</li>
+            <li>Elija el libro y la fecha de devolución (máximo 15 días).</li>
+            <li>Presione <strong>Guardar préstamo</strong>. Verá un mensaje verde de confirmación.</li>
+          </ol>
+        </article>
+        <article class="ayuda-bloque">
+          <h2>¿Cómo registro una devolución?</h2>
+          <ol>
+            <li>Entre a <strong>Préstamos</strong>.</li>
+            <li>Localice al alumno y presione <strong>Devolver</strong>.</li>
+            <li>El libro vuelve a quedar <em>Disponible</em> en el catálogo.</li>
+          </ol>
+        </article>
+        <article class="ayuda-bloque">
+          <h2>¿Qué significan los mensajes?</h2>
+          <ul class="leyenda">
+            <li><span class="toast-muestra exito">Verde</span> La acción se realizó correctamente.</li>
+            <li><span class="toast-muestra advertencia">Amarillo</span> Atención: algo requiere revisión.</li>
+            <li><span class="toast-muestra error">Rojo</span> No se pudo completar la acción.</li>
+          </ul>
+        </article>
+        <article class="ayuda-bloque">
+          <h2>Preguntas frecuentes</h2>
+          <details><summary>¿Por qué no aparece un libro en la lista de préstamo?</summary>
+            <p>Porque ya está prestado. Revise su estado en el Catálogo.</p></details>
+          <details><summary>¿Qué es un préstamo vencido?</summary>
+            <p>Es un préstamo cuya fecha de devolución ya pasó. Aparece en rojo y en el panel de inicio.</p></details>
+          <details><summary>¿Se pierde la información al cerrar el navegador?</summary>
+            <p>No. El prototipo guarda los datos en este navegador. Puede volver a los datos de ejemplo con el botón de abajo.</p></details>
+        </article>
+      </div>
+
+      <div class="acciones">
+        <button class="btn btn-peligro" id="btn-restablecer">Restablecer datos de ejemplo</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <footer class="pie">
+    BiblioTec · Prototipo académico · <span id="version">v1.0</span>
+  </footer>
+
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
