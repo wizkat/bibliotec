@@ -1,0 +1,200 @@
+/* BIB-COD-04 · Lógica de la interfaz de BiblioTec. */
+
+const CLAVE = "bibliotec-datos";
+let estado = cargar();
+
+/* ---------- Persistencia (almacenamiento local, sin base de datos) ---------- */
+function cargar() {
+  const guardado = localStorage.getItem(CLAVE);
+  if (guardado) {
+    try { return JSON.parse(guardado); } catch (e) { /* datos corruptos: se reinicia */ }
+  }
+  return { libros: structuredClone(LIBROS_EJEMPLO), prestamos: structuredClone(PRESTAMOS_EJEMPLO), sigId: 4 };
+}
+function guardar() { localStorage.setItem(CLAVE, JSON.stringify(estado)); }
+
+/* ---------- Utilidades ---------- */
+const $ = (sel) => document.querySelector(sel);
+const hoy = () => aISO(new Date());
+const libroPorCodigo = (c) => estado.libros.find((l) => l.codigo === c);
+const estaPrestado = (c) => estado.prestamos.some((p) => p.codigo === c);
+const estaVencido = (p) => p.devolucion < hoy();
+
+function formatoFecha(iso) {
+  const [a, m, d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
+function escapar(t) {
+  const div = document.createElement("div");
+  div.textContent = t;
+  return div.innerHTML;
+}
+
+/* ---------- Retroalimentación: mensajes emergentes ---------- */
+function avisar(mensaje, tipo = "exito") {
+  const iconos = { exito: "✔", advertencia: "⚠", error: "✖" };
+  const t = document.createElement("div");
+  t.className = `toast ${tipo}`;
+  t.setAttribute("role", tipo === "error" ? "alert" : "status");
+  t.innerHTML = `<span class="toast-icono">${iconos[tipo]}</span><span>${mensaje}</span>`;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.classList.add("saliendo"), 3800);
+  setTimeout(() => t.remove(), 4200);
+}
+
+/* ---------- Navegación entre vistas ---------- */
+const TITULOS = { inicio: "Inicio", catalogo: "Catálogo", nuevo: "Nuevo préstamo", prestamos: "Préstamos", ayuda: "Ayuda" };
+
+function navegar() {
+  const [ruta, param] = (location.hash.slice(1) || "inicio").split("/");
+  const destino = TITULOS[ruta] ? ruta : "inicio";
+
+  document.querySelectorAll(".vista").forEach((v) => v.classList.toggle("activa", v.dataset.vista === destino));
+  document.querySelectorAll(".menu a").forEach((a) => {
+    const activo = a.dataset.ruta === destino;
+    a.classList.toggle("activo", activo);
+    a.toggleAttribute("aria-current", activo);
+  });
+  document.title = `${TITULOS[destino]} · BiblioTec`;
+
+  if (destino === "inicio") pintarInicio();
+  if (destino === "catalogo") pintarCatalogo();
+  if (destino === "nuevo") prepararFormulario(param);
+  if (destino === "prestamos") pintarPrestamos();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Vista: Inicio ---------- */
+function pintarInicio() {
+  const vencidos = estado.prestamos.filter(estaVencido);
+  $("#st-libros").textContent = estado.libros.length;
+  $("#st-disponibles").textContent = estado.libros.filter((l) => !estaPrestado(l.codigo)).length;
+  $("#st-activos").textContent = estado.prestamos.length;
+  $("#st-vencidos").textContent = vencidos.length;
+
+  $("#aviso-vencidos").innerHTML = vencidos.length
+    ? `<div class="banner advertencia">⚠ Hay <strong>${vencidos.length}</strong> préstamo(s) vencido(s).
+       <a href="#prestamos">Revisar préstamos</a></div>`
+    : "";
+}
+
+/* ---------- Vista: Catálogo ---------- */
+function pintarCatalogo() {
+  const texto = $("#buscar").value.trim().toLowerCase();
+  const filas = estado.libros
+    .filter((l) => !texto || l.titulo.toLowerCase().includes(texto) || l.autor.toLowerCase().includes(texto))
+    .map((l) => {
+      const prestado = estaPrestado(l.codigo);
+      return `<tr>
+        <td>${l.codigo}</td>
+        <td><strong>${escapar(l.titulo)}</strong></td>
+        <td>${escapar(l.autor)}</td>
+        <td>${l.categoria}</td>
+        <td><span class="insignia ${prestado ? "prestado" : "disponible"}">${prestado ? "Prestado" : "Disponible"}</span></td>
+        <td>${prestado ? "" : `<a class="btn btn-chico" href="#nuevo/${l.codigo}">Prestar</a>`}</td>
+      </tr>`;
+    });
+  $("#tabla-libros").innerHTML = filas.join("");
+}
+
+/* ---------- Vista: Nuevo préstamo ---------- */
+function prepararFormulario(codigoPreseleccionado) {
+  const disponibles = estado.libros.filter((l) => !estaPrestado(l.codigo));
+  $("#f-libro").innerHTML =
+    `<option value="">— Seleccione un libro —</option>` +
+    disponibles.map((l) => `<option value="${l.codigo}">${l.codigo} · ${escapar(l.titulo)}</option>`).join("");
+  if (codigoPreseleccionado && disponibles.some((l) => l.codigo === codigoPreseleccionado)) {
+    $("#f-libro").value = codigoPreseleccionado;
+  }
+  if (!$("#f-fecha").value) $("#f-fecha").value = fechaRelativa(7);
+  $("#f-fecha").min = fechaRelativa(1);
+  $("#f-fecha").max = fechaRelativa(15);
+}
+
+function validarPrestamo(datos) {
+  const errores = {};
+  if (datos.nombre.length < 3) errores.nombre = "Escriba el nombre completo del alumno.";
+  if (!/^\d{8}$/.test(datos.matricula)) errores.matricula = "La matrícula debe tener exactamente 8 dígitos.";
+  if (!datos.codigo) errores.libro = "Seleccione un libro de la lista.";
+  if (!datos.devolucion) errores.fecha = "Indique la fecha de devolución.";
+  else if (datos.devolucion <= hoy()) errores.fecha = "La fecha debe ser posterior a hoy.";
+  else if (datos.devolucion > fechaRelativa(15)) errores.fecha = "El préstamo no puede exceder 15 días.";
+  return errores;
+}
+
+$("#form-prestamo").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const datos = {
+    nombre: $("#f-nombre").value.trim(),
+    matricula: $("#f-matricula").value.trim(),
+    codigo: $("#f-libro").value,
+    devolucion: $("#f-fecha").value
+  };
+  const errores = validarPrestamo(datos);
+  if (Object.keys(errores).length) {
+    avisar("No se pudo guardar. Revise los datos del formulario.", "error");
+    return;
+  }
+
+  estado.prestamos.push({ id: estado.sigId++, ...datos, prestado: hoy() });
+  guardar();
+  const libro = libroPorCodigo(datos.codigo);
+  avisar(`Préstamo registrado: «${escapar(libro.titulo)}» para ${escapar(datos.nombre)}.`, "exito");
+  e.target.reset();
+  location.hash = "#prestamos";
+});
+
+$("#form-prestamo").addEventListener("reset", () => {
+  setTimeout(() => { $("#f-fecha").value = fechaRelativa(7); }, 0);
+});
+
+/* ---------- Vista: Préstamos ---------- */
+function pintarPrestamos() {
+  const lista = [...estado.prestamos].sort((a, b) => a.devolucion.localeCompare(b.devolucion));
+  if (!lista.length) {
+    $("#tabla-prestamos").innerHTML = `<tr><td colspan="7" class="vacio">No hay préstamos activos.</td></tr>`;
+    return;
+  }
+  $("#tabla-prestamos").innerHTML = lista.map((p) => {
+    const vencido = estaVencido(p);
+    const libro = libroPorCodigo(p.codigo);
+    return `<tr class="${vencido ? "fila-vencida" : ""}">
+      <td>${escapar(p.nombre)}</td>
+      <td>${p.matricula}</td>
+      <td>${escapar(libro ? libro.titulo : p.codigo)}</td>
+      <td>${formatoFecha(p.prestado)}</td>
+      <td>${formatoFecha(p.devolucion)}</td>
+      <td><span class="insignia ${vencido ? "vencido" : "vigente"}">${vencido ? "Vencido" : "Vigente"}</span></td>
+      <td><button class="btn btn-chico" data-devolver="${p.id}">Devolver</button></td>
+    </tr>`;
+  }).join("");
+}
+
+$("#tabla-prestamos").addEventListener("click", (e) => {
+  const id = Number(e.target.dataset.devolver);
+  if (!id) return;
+  const p = estado.prestamos.find((x) => x.id === id);
+  registrarDevolucion(p);
+});
+
+function registrarDevolucion(p) {
+  estado.prestamos = estado.prestamos.filter((x) => x.id !== p.id);
+  guardar();
+  const libro = libroPorCodigo(p.codigo);
+  avisar(`Devolución registrada: «${escapar(libro.titulo)}» ya está disponible.`, "exito");
+  pintarPrestamos();
+}
+
+/* ---------- Vista: Ayuda ---------- */
+$("#btn-restablecer").addEventListener("click", () => {
+  if (!confirm("¿Restablecer los datos de ejemplo? Se perderán los préstamos registrados.")) return;
+  localStorage.removeItem(CLAVE);
+  estado = cargar();
+  avisar("Se restablecieron los datos de ejemplo.", "advertencia");
+});
+
+/* ---------- Arranque ---------- */
+$("#buscar").addEventListener("input", pintarCatalogo);
+$("#version").textContent = VERSION;
+window.addEventListener("hashchange", navegar);
+navegar();
