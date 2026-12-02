@@ -136,17 +136,48 @@ function validarPrestamo(datos) {
   return errores;
 }
 
-$("#form-prestamo").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const datos = {
+/* Validación campo por campo (CR-002) */
+const CAMPOS = { nombre: "#f-nombre", matricula: "#f-matricula", libro: "#f-libro", fecha: "#f-fecha" };
+
+function leerFormulario() {
+  return {
     nombre: $("#f-nombre").value.trim(),
     matricula: $("#f-matricula").value.trim(),
     codigo: $("#f-libro").value,
     devolucion: $("#f-fecha").value
   };
+}
+
+function mostrarErrores(errores, soloCampo) {
+  Object.entries(CAMPOS).forEach(([campo, sel]) => {
+    if (soloCampo && campo !== soloCampo) return;
+    const msg = errores[campo] || "";
+    $(`#e-${campo}`).textContent = msg;
+    $(sel).setAttribute("aria-invalid", msg ? "true" : "false");
+  });
+}
+
+function limpiarErrores() { mostrarErrores({}); }
+
+Object.entries(CAMPOS).forEach(([campo, sel]) => {
+  const el = $(sel);
+  /* Al salir del campo se valida; si ya tenía error, se revalida mientras se corrige. */
+  el.addEventListener("blur", () => { if (el.value) mostrarErrores(validarPrestamo(leerFormulario()), campo); });
+  el.addEventListener("input", () => {
+    if (el.getAttribute("aria-invalid") === "true") mostrarErrores(validarPrestamo(leerFormulario()), campo);
+  });
+});
+
+$("#form-prestamo").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const datos = leerFormulario();
   const errores = validarPrestamo(datos);
-  if (Object.keys(errores).length) {
-    avisar("No se pudo guardar. Revise los datos del formulario.", "error");
+  const total = Object.keys(errores).length;
+  mostrarErrores(errores);
+  if (total) {
+    const primero = Object.keys(CAMPOS).find((c) => errores[c]);
+    $(CAMPOS[primero]).focus();
+    avisar(`No se pudo guardar: ${total === 1 ? "hay 1 campo" : `hay ${total} campos`} por corregir (marcados en rojo).`, "error");
     return;
   }
 
@@ -159,6 +190,7 @@ $("#form-prestamo").addEventListener("submit", (e) => {
 });
 
 $("#form-prestamo").addEventListener("reset", () => {
+  limpiarErrores();
   setTimeout(() => { $("#f-fecha").value = fechaRelativa(7); }, 0);
 });
 

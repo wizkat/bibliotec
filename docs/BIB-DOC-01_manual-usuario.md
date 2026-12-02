@@ -36,7 +36,9 @@ La opción en la que se encuentra aparece resaltada en blanco.
 3. Verifique el **libro** y la **fecha de devolución** (por defecto, 7 días; máximo 15).
 4. Presione **Guardar préstamo**.
    - Si todo es correcto aparece un mensaje **verde** y se abre la lista de préstamos.
-   - Si falta un dato o es incorrecto aparece un mensaje **rojo**.
+   - Si falta un dato o es incorrecto, el campo se marca en **rojo** y debajo aparece qué debe
+     corregir (por ejemplo, "La matrícula debe tener exactamente 8 dígitos"). El cursor se coloca
+     en el primer campo con error. Los mensajes desaparecen en cuanto el dato es correcto.
 
 ## 5. Registrar una devolución
 
@@ -52,7 +54,7 @@ La opción en la que se encuentra aparece resaltada en blanco.
 |---|---|---|
 | Verde | Acción realizada | "Préstamo registrado: «El principito» para Ana…" |
 | Amarillo | Advertencia | "Hay 1 préstamo(s) vencido(s)." |
-| Rojo | Error | "No se pudo guardar. Revise los datos del formulario." |
+| Rojo | Error | "No se pudo guardar: hay 2 campos por corregir (marcados en rojo)." |
 
 ## 7. Restablecer datos
 

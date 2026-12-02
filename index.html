@@ -75,22 +75,26 @@
       <form id="form-prestamo" class="formulario" novalidate>
         <label class="campo">
           <span>Nombre del alumno *</span>
-          <input type="text" id="f-nombre" name="nombre" placeholder="Nombre y apellidos">
+          <input type="text" id="f-nombre" name="nombre" placeholder="Nombre y apellidos" aria-describedby="e-nombre">
+          <small class="error-campo" id="e-nombre"></small>
         </label>
         <label class="campo">
           <span>Matrícula *</span>
-          <input type="text" id="f-matricula" name="matricula" inputmode="numeric" maxlength="8" placeholder="8 dígitos">
+          <input type="text" id="f-matricula" name="matricula" inputmode="numeric" maxlength="8" placeholder="8 dígitos" aria-describedby="e-matricula">
           <small class="pista">Aparece en la credencial escolar. Ejemplo: 20231045</small>
+          <small class="error-campo" id="e-matricula"></small>
         </label>
         <label class="campo">
           <span>Libro *</span>
-          <select id="f-libro" name="libro"></select>
+          <select id="f-libro" name="libro" aria-describedby="e-libro"></select>
           <small class="pista">Solo se muestran libros disponibles.</small>
+          <small class="error-campo" id="e-libro"></small>
         </label>
         <label class="campo">
           <span>Fecha de devolución *</span>
-          <input type="date" id="f-fecha" name="fecha">
+          <input type="date" id="f-fecha" name="fecha" aria-describedby="e-fecha">
           <small class="pista">Máximo 15 días a partir de hoy.</small>
+          <small class="error-campo" id="e-fecha"></small>
         </label>
         <div class="form-acciones">
           <button type="submit" class="btn btn-primario">Guardar préstamo</button>
