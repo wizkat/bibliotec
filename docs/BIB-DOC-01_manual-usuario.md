@@ -27,7 +27,11 @@ La opción en la que se encuentra aparece resaltada en blanco.
 
 1. Entre a **Catálogo**.
 2. Escriba parte del título o del autor en **Buscar**. La lista se filtra mientras escribe.
-3. La columna **Estado** indica si el libro está *Disponible* (verde) o *Prestado* (amarillo).
+3. Use la lista **Estado** para ver solo los libros *Disponibles* o solo los *Prestados*.
+4. Arriba de la tabla se indica cuántos libros se muestran ("Mostrando 3 de 12 libros").
+5. La columna **Estado** indica si el libro está *Disponible* (verde) o *Prestado* (amarillo).
+6. Si ningún libro coincide, aparece el mensaje "No se encontraron libros…" y el botón
+   **Limpiar filtros** para volver a ver el catálogo completo.
 
 ## 4. Registrar un préstamo
 
@@ -36,13 +40,17 @@ La opción en la que se encuentra aparece resaltada en blanco.
 3. Verifique el **libro** y la **fecha de devolución** (por defecto, 7 días; máximo 15).
 4. Presione **Guardar préstamo**.
    - Si todo es correcto aparece un mensaje **verde** y se abre la lista de préstamos.
-   - Si falta un dato o es incorrecto aparece un mensaje **rojo**.
+   - Si falta un dato o es incorrecto, el campo se marca en **rojo** y debajo aparece qué debe
+     corregir (por ejemplo, "La matrícula debe tener exactamente 8 dígitos"). El cursor se coloca
+     en el primer campo con error. Los mensajes desaparecen en cuanto el dato es correcto.
 
 ## 5. Registrar una devolución
 
 1. Entre a **Préstamos**.
 2. Localice al alumno; los préstamos vencidos aparecen primero y en rojo.
-3. Presione **Devolver**. Aparece un mensaje verde y el libro vuelve a estar disponible.
+3. Presione **Devolver**. Se abre un cuadro con los datos del préstamo para que los verifique.
+4. Presione **Sí, registrar devolución**. Aparece un mensaje verde y el libro vuelve a estar disponible.
+   Si presiona **Cancelar** no se modifica nada.
 
 ## 6. Mensajes del sistema
 
@@ -50,8 +58,8 @@ La opción en la que se encuentra aparece resaltada en blanco.
 |---|---|---|
 | Verde | Acción realizada | "Préstamo registrado: «El principito» para Ana…" |
 | Amarillo | Advertencia | "Hay 1 préstamo(s) vencido(s)." |
-| Rojo | Error | "No se pudo guardar. Revise los datos del formulario." |
+| Rojo | Error | "No se pudo guardar: hay 2 campos por corregir (marcados en rojo)." |
 
 ## 7. Restablecer datos
 
-En **Ayuda** → **Restablecer datos de ejemplo**. El sistema pide confirmación antes de borrar.
+En **Ayuda** → **Restablecer datos de ejemplo**. El sistema muestra un cuadro de confirmación antes de borrar.

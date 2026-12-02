@@ -42,6 +42,20 @@ function avisar(mensaje, tipo = "exito") {
   setTimeout(() => t.remove(), 4200);
 }
 
+/* ---------- Diálogo de confirmación (CR-001) ---------- */
+function confirmar({ titulo, cuerpo, textoAceptar = "Aceptar", peligro = false }) {
+  const dlg = $("#dialogo");
+  $("#dlg-titulo").textContent = titulo;
+  $("#dlg-cuerpo").innerHTML = cuerpo;
+  $("#dlg-aceptar").textContent = textoAceptar;
+  $("#dlg-aceptar").classList.toggle("peligro", peligro);
+  dlg.returnValue = "";
+  dlg.showModal();
+  return new Promise((resolver) => {
+    dlg.addEventListener("close", () => resolver(dlg.returnValue === "aceptar"), { once: true });
+  });
+}
+
 /* ---------- Navegación entre vistas ---------- */
 const TITULOS = { inicio: "Inicio", catalogo: "Catálogo", nuevo: "Nuevo préstamo", prestamos: "Préstamos", ayuda: "Ayuda" };
 
@@ -81,11 +95,29 @@ function pintarInicio() {
 /* ---------- Vista: Catálogo ---------- */
 function pintarCatalogo() {
   const texto = $("#buscar").value.trim().toLowerCase();
-  const filas = estado.libros
-    .filter((l) => !texto || l.titulo.toLowerCase().includes(texto) || l.autor.toLowerCase().includes(texto))
-    .map((l) => {
-      const prestado = estaPrestado(l.codigo);
-      return `<tr>
+  const filtro = $("#filtro-estado").value; /* CR-003 */
+  const visibles = estado.libros.filter((l) => {
+    const coincide = !texto || l.titulo.toLowerCase().includes(texto) || l.autor.toLowerCase().includes(texto);
+    const prestado = estaPrestado(l.codigo);
+    const pasaFiltro = filtro === "todos" || (filtro === "prestado") === prestado;
+    return coincide && pasaFiltro;
+  });
+
+  $("#contador-libros").textContent = `Mostrando ${visibles.length} de ${estado.libros.length} libros`;
+
+  if (!visibles.length) {
+    const criterio = texto ? `con «${escapar($("#buscar").value.trim())}»` : "con el filtro seleccionado";
+    $("#tabla-libros").innerHTML = `<tr><td colspan="6" class="vacio">
+      <strong>No se encontraron libros ${criterio}.</strong>
+      Revise la ortografía o busque solo por una palabra del título o del autor.<br>
+      <button class="btn btn-chico" id="btn-limpiar-filtros">Limpiar filtros</button>
+    </td></tr>`;
+    return;
+  }
+
+  $("#tabla-libros").innerHTML = visibles.map((l) => {
+    const prestado = estaPrestado(l.codigo);
+    return `<tr>
         <td>${l.codigo}</td>
         <td><strong>${escapar(l.titulo)}</strong></td>
         <td>${escapar(l.autor)}</td>
@@ -93,9 +125,16 @@ function pintarCatalogo() {
         <td><span class="insignia ${prestado ? "prestado" : "disponible"}">${prestado ? "Prestado" : "Disponible"}</span></td>
         <td>${prestado ? "" : `<a class="btn btn-chico" href="#nuevo/${l.codigo}">Prestar</a>`}</td>
       </tr>`;
-    });
-  $("#tabla-libros").innerHTML = filas.join("");
+  }).join("");
 }
+
+$("#tabla-libros").addEventListener("click", (e) => {
+  if (e.target.id !== "btn-limpiar-filtros") return;
+  $("#buscar").value = "";
+  $("#filtro-estado").value = "todos";
+  pintarCatalogo();
+  $("#buscar").focus();
+});
 
 /* ---------- Vista: Nuevo préstamo ---------- */
 function prepararFormulario(codigoPreseleccionado) {
@@ -122,17 +161,48 @@ function validarPrestamo(datos) {
   return errores;
 }
 
-$("#form-prestamo").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const datos = {
+/* Validación campo por campo (CR-002) */
+const CAMPOS = { nombre: "#f-nombre", matricula: "#f-matricula", libro: "#f-libro", fecha: "#f-fecha" };
+
+function leerFormulario() {
+  return {
     nombre: $("#f-nombre").value.trim(),
     matricula: $("#f-matricula").value.trim(),
     codigo: $("#f-libro").value,
     devolucion: $("#f-fecha").value
   };
+}
+
+function mostrarErrores(errores, soloCampo) {
+  Object.entries(CAMPOS).forEach(([campo, sel]) => {
+    if (soloCampo && campo !== soloCampo) return;
+    const msg = errores[campo] || "";
+    $(`#e-${campo}`).textContent = msg;
+    $(sel).setAttribute("aria-invalid", msg ? "true" : "false");
+  });
+}
+
+function limpiarErrores() { mostrarErrores({}); }
+
+Object.entries(CAMPOS).forEach(([campo, sel]) => {
+  const el = $(sel);
+  /* Al salir del campo se valida; si ya tenía error, se revalida mientras se corrige. */
+  el.addEventListener("blur", () => { if (el.value) mostrarErrores(validarPrestamo(leerFormulario()), campo); });
+  el.addEventListener("input", () => {
+    if (el.getAttribute("aria-invalid") === "true") mostrarErrores(validarPrestamo(leerFormulario()), campo);
+  });
+});
+
+$("#form-prestamo").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const datos = leerFormulario();
   const errores = validarPrestamo(datos);
-  if (Object.keys(errores).length) {
-    avisar("No se pudo guardar. Revise los datos del formulario.", "error");
+  const total = Object.keys(errores).length;
+  mostrarErrores(errores);
+  if (total) {
+    const primero = Object.keys(CAMPOS).find((c) => errores[c]);
+    $(CAMPOS[primero]).focus();
+    avisar(`No se pudo guardar: ${total === 1 ? "hay 1 campo" : `hay ${total} campos`} por corregir (marcados en rojo).`, "error");
     return;
   }
 
@@ -145,6 +215,7 @@ $("#form-prestamo").addEventListener("submit", (e) => {
 });
 
 $("#form-prestamo").addEventListener("reset", () => {
+  limpiarErrores();
   setTimeout(() => { $("#f-fecha").value = fechaRelativa(7); }, 0);
 });
 
@@ -170,11 +241,21 @@ function pintarPrestamos() {
   }).join("");
 }
 
-$("#tabla-prestamos").addEventListener("click", (e) => {
+$("#tabla-prestamos").addEventListener("click", async (e) => {
   const id = Number(e.target.dataset.devolver);
   if (!id) return;
   const p = estado.prestamos.find((x) => x.id === id);
-  registrarDevolucion(p);
+  const libro = libroPorCodigo(p.codigo);
+  const ok = await confirmar({
+    titulo: "¿Registrar devolución?",
+    cuerpo: `<p>Verifique que el alumno entregó este libro:</p>
+      <dl><dt>Alumno</dt><dd>${escapar(p.nombre)} (${p.matricula})</dd>
+      <dt>Libro</dt><dd>${escapar(libro.titulo)}</dd>
+      <dt>Devolver antes de</dt><dd>${formatoFecha(p.devolucion)}${estaVencido(p) ? " · vencido" : ""}</dd></dl>`,
+    textoAceptar: "Sí, registrar devolución"
+  });
+  if (ok) registrarDevolucion(p);
+  else avisar("Devolución cancelada. No se realizó ningún cambio.", "advertencia");
 });
 
 function registrarDevolucion(p) {
@@ -186,8 +267,14 @@ function registrarDevolucion(p) {
 }
 
 /* ---------- Vista: Ayuda ---------- */
-$("#btn-restablecer").addEventListener("click", () => {
-  if (!confirm("¿Restablecer los datos de ejemplo? Se perderán los préstamos registrados.")) return;
+$("#btn-restablecer").addEventListener("click", async () => {
+  const ok = await confirmar({
+    titulo: "¿Restablecer datos de ejemplo?",
+    cuerpo: "<p>Se borrarán los préstamos registrados en este navegador. Esta acción no se puede deshacer.</p>",
+    textoAceptar: "Sí, restablecer",
+    peligro: true
+  });
+  if (!ok) return;
   localStorage.removeItem(CLAVE);
   estado = cargar();
   avisar("Se restablecieron los datos de ejemplo.", "advertencia");
@@ -195,6 +282,7 @@ $("#btn-restablecer").addEventListener("click", () => {
 
 /* ---------- Arranque ---------- */
 $("#buscar").addEventListener("input", pintarCatalogo);
+$("#filtro-estado").addEventListener("change", pintarCatalogo);
 $("#version").textContent = VERSION;
 window.addEventListener("hashchange", navegar);
 navegar();
