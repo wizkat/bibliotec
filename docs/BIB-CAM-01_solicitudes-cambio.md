@@ -1,0 +1,70 @@
+# BIB-CAM-01 · Solicitudes de cambio (Issues)
+
+| Campo | Valor |
+|---|---|
+| Identificador | BIB-CAM-01 |
+| Tipo de CI | Gestión de cambios |
+| Línea base afectada | v1.0 |
+| Rama de trabajo | `feature/mejora-interfaz` |
+
+Cada solicitud corresponde a un *Issue* del repositorio (el texto de cada una puede copiarse
+directamente al Issue).
+
+---
+
+## CR-001 · Confirmar antes de registrar una devolución
+
+- **Issue:** #1 · Etiquetas: `mejora`, `interfaz`
+- **Estado:** Aprobado → Implementado en v1.1
+- **Origen:** OBS-01 y OBS-05 (BIB-EVA-01)
+- **Descripción del cambio:** al pulsar *Devolver* se mostrará un diálogo propio de la aplicación
+  con alumno, libro y fecha, y los botones *Cancelar* y *Sí, registrar devolución*. El mismo
+  diálogo sustituirá al cuadro nativo de *Restablecer datos de ejemplo*.
+- **Motivo:** la devolución elimina el préstamo de forma irreversible; un clic accidental provoca
+  pérdida de información. El cuadro nativo rompe la consistencia visual.
+- **Elementos afectados:** BIB-COD-01 `index.html`, BIB-COD-02 `css/estilos.css`,
+  BIB-COD-04 `js/app.js`, BIB-DOC-01 manual de usuario, BIB-DIS-01 diseño de interfaz.
+- **Responsable:** Integrante 1 – Desarrollo de interfaz
+- **Prioridad:** Alta
+
+## CR-002 · Validación del formulario campo por campo
+
+- **Issue:** #2 · Etiquetas: `mejora`, `interfaz`, `mensajes`
+- **Estado:** Aprobado → Implementado en v1.1
+- **Origen:** OBS-02 (BIB-EVA-01)
+- **Descripción del cambio:** cada campo con error se marcará en rojo y mostrará debajo un mensaje
+  específico (p. ej. "La matrícula debe tener exactamente 8 dígitos"). La validación se repite al
+  salir de cada campo y al corregirlo; al enviar se enfoca el primer campo con error y el mensaje
+  emergente indica cuántos campos corregir. Los mensajes emergentes se mostrarán debajo de la barra
+  para no tapar el menú.
+- **Motivo:** el mensaje genérico obliga al usuario a adivinar qué dato está mal.
+- **Elementos afectados:** BIB-COD-01 `index.html`, BIB-COD-02 `css/estilos.css`,
+  BIB-COD-04 `js/app.js`, BIB-DOC-01 manual de usuario, BIB-PRU-01 casos de prueba.
+- **Responsable:** Integrante 2 – Desarrollo y pruebas
+- **Prioridad:** Alta
+
+## CR-003 · Filtro por estado y aviso de búsqueda sin resultados
+
+- **Issue:** #3 · Etiquetas: `mejora`, `catálogo`
+- **Estado:** Aprobado → Implementado en v1.1
+- **Origen:** OBS-03 (BIB-EVA-01)
+- **Descripción del cambio:** agregar al catálogo una lista *Estado* (Todos / Disponibles /
+  Prestados), un contador "Mostrando X de Y libros" y, si no hay coincidencias, un mensaje
+  "No se encontraron libros…" con un botón *Limpiar filtros*.
+- **Motivo:** una tabla vacía sin explicación parece una falla del sistema; localizar libros
+  prestados requería revisar toda la lista.
+- **Elementos afectados:** BIB-COD-01 `index.html`, BIB-COD-02 `css/estilos.css`,
+  BIB-COD-04 `js/app.js`, BIB-DOC-01 manual de usuario, BIB-DIS-01 diseño de interfaz.
+- **Responsable:** Integrante 3 – Diseño de interfaz
+- **Prioridad:** Media
+
+## CR-004 · Ayuda contextual en cada vista
+
+- **Issue:** #4 · Etiquetas: `mejora`, `ayuda`
+- **Estado:** Registrado → Pospuesto para v1.2
+- **Origen:** OBS-04 (BIB-EVA-01)
+- **Descripción:** íconos "?" junto a los títulos de sección con una explicación breve.
+- **Motivo:** orientar al usuario sin salir de la pantalla en la que trabaja.
+- **Elementos afectados:** BIB-COD-01, BIB-COD-02, BIB-COD-04, BIB-DOC-01.
+- **Responsable:** Integrante 3 – Diseño de interfaz
+- **Prioridad:** Baja
