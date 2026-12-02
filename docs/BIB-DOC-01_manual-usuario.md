@@ -42,7 +42,9 @@ La opción en la que se encuentra aparece resaltada en blanco.
 
 1. Entre a **Préstamos**.
 2. Localice al alumno; los préstamos vencidos aparecen primero y en rojo.
-3. Presione **Devolver**. Aparece un mensaje verde y el libro vuelve a estar disponible.
+3. Presione **Devolver**. Se abre un cuadro con los datos del préstamo para que los verifique.
+4. Presione **Sí, registrar devolución**. Aparece un mensaje verde y el libro vuelve a estar disponible.
+   Si presiona **Cancelar** no se modifica nada.
 
 ## 6. Mensajes del sistema
 
@@ -54,4 +56,4 @@ La opción en la que se encuentra aparece resaltada en blanco.
 
 ## 7. Restablecer datos
 
-En **Ayuda** → **Restablecer datos de ejemplo**. El sistema pide confirmación antes de borrar.
+En **Ayuda** → **Restablecer datos de ejemplo**. El sistema muestra un cuadro de confirmación antes de borrar.

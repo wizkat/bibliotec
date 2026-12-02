@@ -42,6 +42,20 @@ function avisar(mensaje, tipo = "exito") {
   setTimeout(() => t.remove(), 4200);
 }
 
+/* ---------- Diálogo de confirmación (CR-001) ---------- */
+function confirmar({ titulo, cuerpo, textoAceptar = "Aceptar", peligro = false }) {
+  const dlg = $("#dialogo");
+  $("#dlg-titulo").textContent = titulo;
+  $("#dlg-cuerpo").innerHTML = cuerpo;
+  $("#dlg-aceptar").textContent = textoAceptar;
+  $("#dlg-aceptar").classList.toggle("peligro", peligro);
+  dlg.returnValue = "";
+  dlg.showModal();
+  return new Promise((resolver) => {
+    dlg.addEventListener("close", () => resolver(dlg.returnValue === "aceptar"), { once: true });
+  });
+}
+
 /* ---------- Navegación entre vistas ---------- */
 const TITULOS = { inicio: "Inicio", catalogo: "Catálogo", nuevo: "Nuevo préstamo", prestamos: "Préstamos", ayuda: "Ayuda" };
 
@@ -170,11 +184,21 @@ function pintarPrestamos() {
   }).join("");
 }
 
-$("#tabla-prestamos").addEventListener("click", (e) => {
+$("#tabla-prestamos").addEventListener("click", async (e) => {
   const id = Number(e.target.dataset.devolver);
   if (!id) return;
   const p = estado.prestamos.find((x) => x.id === id);
-  registrarDevolucion(p);
+  const libro = libroPorCodigo(p.codigo);
+  const ok = await confirmar({
+    titulo: "¿Registrar devolución?",
+    cuerpo: `<p>Verifique que el alumno entregó este libro:</p>
+      <dl><dt>Alumno</dt><dd>${escapar(p.nombre)} (${p.matricula})</dd>
+      <dt>Libro</dt><dd>${escapar(libro.titulo)}</dd>
+      <dt>Devolver antes de</dt><dd>${formatoFecha(p.devolucion)}${estaVencido(p) ? " · vencido" : ""}</dd></dl>`,
+    textoAceptar: "Sí, registrar devolución"
+  });
+  if (ok) registrarDevolucion(p);
+  else avisar("Devolución cancelada. No se realizó ningún cambio.", "advertencia");
 });
 
 function registrarDevolucion(p) {
@@ -186,8 +210,14 @@ function registrarDevolucion(p) {
 }
 
 /* ---------- Vista: Ayuda ---------- */
-$("#btn-restablecer").addEventListener("click", () => {
-  if (!confirm("¿Restablecer los datos de ejemplo? Se perderán los préstamos registrados.")) return;
+$("#btn-restablecer").addEventListener("click", async () => {
+  const ok = await confirmar({
+    titulo: "¿Restablecer datos de ejemplo?",
+    cuerpo: "<p>Se borrarán los préstamos registrados en este navegador. Esta acción no se puede deshacer.</p>",
+    textoAceptar: "Sí, restablecer",
+    peligro: true
+  });
+  if (!ok) return;
   localStorage.removeItem(CLAVE);
   estado = cargar();
   avisar("Se restablecieron los datos de ejemplo.", "advertencia");

@@ -132,6 +132,7 @@
           <ol>
             <li>Entre a <strong>Préstamos</strong>.</li>
             <li>Localice al alumno y presione <strong>Devolver</strong>.</li>
+            <li>Verifique los datos en el cuadro de confirmación y presione <strong>Sí, registrar devolución</strong>.</li>
             <li>El libro vuelve a quedar <em>Disponible</em> en el catálogo.</li>
           </ol>
         </article>
@@ -161,6 +162,18 @@
   </main>
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Diálogo de confirmación (CR-001) -->
+  <dialog id="dialogo" class="dialogo" aria-labelledby="dlg-titulo">
+    <form method="dialog">
+      <h2 id="dlg-titulo">¿Confirmar?</h2>
+      <div id="dlg-cuerpo"></div>
+      <div class="dialogo-acciones">
+        <button value="cancelar" class="btn">Cancelar</button>
+        <button value="aceptar" class="btn btn-primario" id="dlg-aceptar">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer class="pie">
     BiblioTec · Prototipo académico · <span id="version">v1.0</span>
