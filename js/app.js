@@ -95,11 +95,29 @@ function pintarInicio() {
 /* ---------- Vista: Catálogo ---------- */
 function pintarCatalogo() {
   const texto = $("#buscar").value.trim().toLowerCase();
-  const filas = estado.libros
-    .filter((l) => !texto || l.titulo.toLowerCase().includes(texto) || l.autor.toLowerCase().includes(texto))
-    .map((l) => {
-      const prestado = estaPrestado(l.codigo);
-      return `<tr>
+  const filtro = $("#filtro-estado").value; /* CR-003 */
+  const visibles = estado.libros.filter((l) => {
+    const coincide = !texto || l.titulo.toLowerCase().includes(texto) || l.autor.toLowerCase().includes(texto);
+    const prestado = estaPrestado(l.codigo);
+    const pasaFiltro = filtro === "todos" || (filtro === "prestado") === prestado;
+    return coincide && pasaFiltro;
+  });
+
+  $("#contador-libros").textContent = `Mostrando ${visibles.length} de ${estado.libros.length} libros`;
+
+  if (!visibles.length) {
+    const criterio = texto ? `con «${escapar($("#buscar").value.trim())}»` : "con el filtro seleccionado";
+    $("#tabla-libros").innerHTML = `<tr><td colspan="6" class="vacio">
+      <strong>No se encontraron libros ${criterio}.</strong>
+      Revise la ortografía o busque solo por una palabra del título o del autor.<br>
+      <button class="btn btn-chico" id="btn-limpiar-filtros">Limpiar filtros</button>
+    </td></tr>`;
+    return;
+  }
+
+  $("#tabla-libros").innerHTML = visibles.map((l) => {
+    const prestado = estaPrestado(l.codigo);
+    return `<tr>
         <td>${l.codigo}</td>
         <td><strong>${escapar(l.titulo)}</strong></td>
         <td>${escapar(l.autor)}</td>
@@ -107,9 +125,16 @@ function pintarCatalogo() {
         <td><span class="insignia ${prestado ? "prestado" : "disponible"}">${prestado ? "Prestado" : "Disponible"}</span></td>
         <td>${prestado ? "" : `<a class="btn btn-chico" href="#nuevo/${l.codigo}">Prestar</a>`}</td>
       </tr>`;
-    });
-  $("#tabla-libros").innerHTML = filas.join("");
+  }).join("");
 }
+
+$("#tabla-libros").addEventListener("click", (e) => {
+  if (e.target.id !== "btn-limpiar-filtros") return;
+  $("#buscar").value = "";
+  $("#filtro-estado").value = "todos";
+  pintarCatalogo();
+  $("#buscar").focus();
+});
 
 /* ---------- Vista: Nuevo préstamo ---------- */
 function prepararFormulario(codigoPreseleccionado) {
@@ -257,6 +282,7 @@ $("#btn-restablecer").addEventListener("click", async () => {
 
 /* ---------- Arranque ---------- */
 $("#buscar").addEventListener("input", pintarCatalogo);
+$("#filtro-estado").addEventListener("change", pintarCatalogo);
 $("#version").textContent = VERSION;
 window.addEventListener("hashchange", navegar);
 navegar();

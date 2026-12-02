@@ -115,6 +115,9 @@ h2 { font-size: 18px; margin: 28px 0 12px; }
 .tabla tr:hover td { background: #fafbfd; }
 .fila-vencida td { background: #fff7f6; }
 .vacio { text-align: center; color: var(--texto-suave); padding: 28px !important; }
+.vacio strong { display: block; color: var(--texto); font-size: 17px; margin-bottom: 4px; }
+.vacio .btn { margin-top: 12px; }
+.contador { margin: 0 0 10px; color: var(--texto-suave); font-size: 14px; }
 
 .insignia { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .insignia.disponible, .insignia.vigente { background: var(--exito-fondo); color: var(--exito); }

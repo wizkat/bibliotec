@@ -27,7 +27,11 @@ La opción en la que se encuentra aparece resaltada en blanco.
 
 1. Entre a **Catálogo**.
 2. Escriba parte del título o del autor en **Buscar**. La lista se filtra mientras escribe.
-3. La columna **Estado** indica si el libro está *Disponible* (verde) o *Prestado* (amarillo).
+3. Use la lista **Estado** para ver solo los libros *Disponibles* o solo los *Prestados*.
+4. Arriba de la tabla se indica cuántos libros se muestran ("Mostrando 3 de 12 libros").
+5. La columna **Estado** indica si el libro está *Disponible* (verde) o *Prestado* (amarillo).
+6. Si ningún libro coincide, aparece el mensaje "No se encontraron libros…" y el botón
+   **Limpiar filtros** para volver a ver el catálogo completo.
 
 ## 4. Registrar un préstamo
 
