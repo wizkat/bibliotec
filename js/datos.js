@@ -1,6 +1,6 @@
 /* BIB-COD-03 · Datos de ejemplo del prototipo (sin base de datos). */
 
-const VERSION = "v1.0";
+const VERSION = "v1.1";
 
 const LIBROS_EJEMPLO = [
   { codigo: "L-001", titulo: "Cien años de soledad", autor: "Gabriel García Márquez", categoria: "Novela" },

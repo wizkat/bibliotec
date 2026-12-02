@@ -68,3 +68,19 @@ directamente al Issue).
 - **Elementos afectados:** BIB-COD-01, BIB-COD-02, BIB-COD-04, BIB-DOC-01.
 - **Responsable:** Integrante 3 – Diseño de interfaz
 - **Prioridad:** Baja
+
+---
+
+## Pull Request #1 · `feature/mejora-interfaz` → `main`
+
+- **Título:** Mejoras de interfaz derivadas de la evaluación del cliente (CR-001, CR-002, CR-003)
+- **Cierra:** #1, #2, #3
+- **Commits incluidos:** CR-001 (confirmación de devolución), CR-002 (validación por campo),
+  CR-003 (filtro y aviso sin resultados) y actualización de documentación a v1.1.
+- **Revisión:**
+  - [x] Se ejecutaron los casos de prueba CP-01 a CP-17 (BIB-PRU-01) sin fallas.
+  - [x] El menú, colores y botones se mantienen consistentes con BIB-DIS-01.
+  - [x] El manual de usuario (BIB-DOC-01) describe el nuevo comportamiento.
+  - [x] El inventario de CI (BIB-CFG-01) y el CHANGELOG reflejan las nuevas versiones.
+- **Resultado:** Aprobado e integrado a `main` con *merge commit* (sin *fast-forward*, para
+  conservar la rama en el historial). Se crea la etiqueta `v1.1` (línea base LB-2).

@@ -3,7 +3,7 @@
 Prototipo web para registrar préstamos y devoluciones de libros en una biblioteca escolar.
 Desarrollado para la actividad **Administración de la Configuración del Software**.
 
-> Versión actual: **v1.0**
+> Versión actual: **v1.1** · ver [CHANGELOG](CHANGELOG.md)
 
 ## Ejecución
 
@@ -21,9 +21,9 @@ python3 -m http.server 8000
 | Vista | Operaciones |
 |---|---|
 | Inicio | Indicadores (libros, disponibles, préstamos activos y vencidos) y acciones rápidas |
-| Catálogo | Búsqueda por título o autor, estado de cada libro, botón *Prestar* |
-| Nuevo préstamo | Formulario con validación (nombre, matrícula, libro, fecha) |
-| Préstamos | Préstamos activos y vencidos, registro de devoluciones |
+| Catálogo | Búsqueda por título o autor, filtro por estado, contador de resultados, botón *Prestar* |
+| Nuevo préstamo | Formulario con validación y mensajes de error por campo |
+| Préstamos | Préstamos activos y vencidos, devoluciones con confirmación |
 | Ayuda | Guía rápida, significado de mensajes y preguntas frecuentes |
 
 Los datos de ejemplo se guardan en el `localStorage` del navegador.
